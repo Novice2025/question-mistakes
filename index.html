@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Question Builder for Portuguese Speakers</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for background and dynamic elements */
+        :root {
+            --dark-bg: #0f172a; /* Slate 900 */
+            --red-error: #f87171; /* Red 400 */
+            --blue-gradient-start: #60a5fa; /* Blue 400 */
+            --green-gradient-end: #34d399; /* Green 400 */
+            --inter-font: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--inter-font);
+            background-color: var(--dark-bg);
+            color: #f1f5f9; /* Slate 100 */
+        }
+
+        /* Gradient for correct state */
+        .correct-bg {
+            background: linear-gradient(90deg, var(--blue-gradient-start), var(--green-gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent; /* Fallback for browsers without clipping */
+            font-weight: 700;
+        }
+
+        /* Pulsating error animation */
+        @keyframes pulse-error {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.02); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animated-error {
+            animation: pulse-error 1.5s infinite ease-in-out;
+            border: 2px solid var(--red-error);
+            transition: all 0.3s ease-out;
+        }
+        
+        /* Subtle transition for content changes */
+        .content-transition {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+
+        /* Styling for the interactive button */
+        .interactive-button {
+            background: linear-gradient(90deg, var(--blue-gradient-start), var(--green-gradient-end));
+            box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: var(--dark-bg);
+            font-weight: bold;
+        }
+
+        .interactive-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 211, 153, 0.6);
+        }
+
+        /* Custom styles for bullet points */
+        .rule-list {
+            list-style: disc;
+            margin-left: 1.5rem;
+        }
+        .rule-list li {
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#f87171',
+                        'custom-blue-start': '#60a5fa',
+                        'custom-green-end': '#34d399',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex items-center justify-center">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto p-6 sm:p-10 rounded-xl shadow-2xl bg-slate-800 content-transition">
+        <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 text-center">
+            <span class="correct-bg">Question Power-Up</span>
+        </h1>
+        <p class="text-center text-slate-300 mb-8">Mastering English Question Structure: A Guide for Brazilians.</p>
+
+        <div id="card" class="bg-slate-700 p-6 sm:p-8 rounded-lg shadow-xl mb-8">
+            <!-- Dynamic Content Area -->
+            <div id="error-section" class="mb-6">
+                <h2 class="text-xl sm:text-2xl font-bold mb-3 text-red-400">Mistake Focus: <span id="error-category"></span></h2>
+                <div id="incorrect-box" class="animated-error p-4 sm:p-6 rounded-lg text-center text-3xl font-mono mb-4 bg-slate-900 transition-all duration-500">
+                    <span id="incorrect-text" class="text-custom-red"></span>
+                </div>
+            </div>
+
+            <div id="explanation-section" class="mt-8">
+                <h3 class="text-lg sm:text-xl font-semibold mb-2 text-slate-200">The Problem:</h3>
+                <p id="portuguese-root" class="text-slate-300 italic mb-4"></p>
+                
+                <h3 class="text-lg sm:text-xl font-semibold mb-2 text-slate-200">The Correction:</h3>
+                <div id="correct-box" class="p-4 sm:p-6 rounded-lg text-center text-3xl font-mono transition-all duration-500 transform scale-95 opacity-0">
+                    <span id="correct-text" class="correct-bg"></span>
+                </div>
+
+                <div id="detailed-explanation" class="mt-4 text-slate-300 hidden"></div>
+            </div>
+            <!-- End Dynamic Content Area -->
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <button id="show-correction-btn" class="interactive-button py-3 px-6 rounded-full text-lg shadow-md hover:shadow-lg focus:outline-none">
+                Show Correction & Rule
+            </button>
+            <button id="next-question-btn" class="interactive-button py-3 px-6 rounded-full text-lg shadow-md hover:shadow-lg focus:outline-none hidden">
+                Next Mistake →
+            </button>
+        </div>
+
+        <p class="text-center text-sm text-slate-500 mt-6">Question structure is about 'Inversion' and 'Auxiliary Verbs'!</p>
+    </div>
+
+    <script type="module">
+        // Data structure containing common mistakes and corrections
+        const questionData = [
+            {
+                category: "Auxiliary: DO vs. TO BE",
+                portuguese: "This is a direct translation of 'Você está cansado?' where 'estar' (to be) is used.",
+                incorrect: "Do you are tired?",
+                correct: "Are you tired?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**NEVER mix 'Do' and 'To Be'**: If the main verb is 'To Be' (am, is, are), use it as the auxiliary verb.</li>
+                        <li>**Rule**: Invert the subject and 'To Be'. (Incorrect: 'Do you are...' | Correct: 'Are you...')</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**NUNCA misture 'Do' e 'To Be'**: Se o verbo principal é 'To Be', use-o como auxiliar.</li>
+                        <li>**Regra**: Inverta o sujeito e o 'To Be'. (Ex: 'Are you tired?')</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Auxiliary: DO vs. TO BE",
+                portuguese: "This is a direct translation of 'Ela é bonita?'",
+                incorrect: "Does she is beautiful?",
+                correct: "Is she beautiful?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**NEVER mix 'Do' and 'To Be'**: Use 'To Be' (am, is, are) to describe someone or something.</li>
+                        <li>**Rule**: 'Is' comes before the subject 'she'. Do not use 'Does' here.</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**NUNCA misture 'Do/Does' e 'is/are'**: Use 'To Be' para descrever algo ou alguém.</li>
+                        <li>**Regra**: 'Is' vem antes do sujeito 'she'. Não use 'Does'.</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Tense Auxiliary Mix-up (Present Continuous)",
+                portuguese: "Confusing the auxiliary for the Simple Present ('Do') with the auxiliary for the Present Continuous ('To Be' + -ing).",
+                incorrect: "Do you walking to school now?",
+                correct: "Are you walking to school now?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Auxiliary for Continuous**: For any verb ending in **-ing**, the auxiliary verb **must** be a form of **'To Be'** (am/is/are).</li>
+                        <li>**Rule**: Do not use 'Do/Does' with the continuous tense.</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Auxiliar do Contínuo**: Para qualquer verbo terminado em **-ing**, o auxiliar **DEVE** ser o **'To Be'** (am/is/are).</li>
+                        <li>**Regra**: Não use 'Do/Does' no Present Continuous.</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Tense Auxiliary Mix-up (Missing -ing)",
+                portuguese: "Students correctly use the 'To Be' auxiliary but forget the essential '-ing' ending on the main verb.",
+                incorrect: "Are you walk to school now?",
+                correct: "Are you walking to school now?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**The ING is Mandatory**: The **Present Continuous** requires two parts: the auxiliary **'To Be'** (am/is/are) AND the main verb ending in **-ing**.</li>
+                        <li>**Rule**: Always remember the -ing!</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**O ING é Obrigatório**: O **Present Continuous** exige duas partes: o auxiliar **'To Be'** (am/is/are) E o verbo principal terminando em **-ing**.</li>
+                        <li>**Regra**: Sempre lembre-se do -ing!</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Auxiliary: Omission in Simple Present",
+                portuguese: "Often, in simple Portuguese questions, only intonation changes the sentence to a question, e.g., 'Você trabalha?' (You work?). The subject 'você' comes first.",
+                incorrect: "You work here?",
+                correct: "Do you work here?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Auxiliary for Simple Present**: For most verbs in the simple present tense (non-'To Be'), you **must** use the auxiliary **'Do'** or **'Does'**.</li>
+                        <li>**Rule**: The word order is: Aux + Subject + Base Verb. (Do/Does + I/You/He/She/It + Work/Go/Eat?)</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Auxiliar do Simples Presente**: Para a maioria dos verbos, você **DEVE** usar o auxiliar **'Do'** ou **'Does'**.</li>
+                        <li>**Regra**: A ordem é: Auxiliar + Sujeito + Verbo Base.</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Auxiliary: Omission (3rd Person Singular)",
+                portuguese: "The statement 'Ele tem um carro' becomes a question with only intonation: 'Ele tem um carro?'",
+                incorrect: "He has a car?",
+                correct: "Does he have a car?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Auxiliary for 3rd Person**: Use **'Does'** for He, She, It.</li>
+                        <li>**Base Form**: Once you use 'Does', the main verb must return to the **base form** (e.g., 'have', not 'has').</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Auxiliar para 3ª Pessoa**: Use **'Does'** para He, She, It.</li>
+                        <li>**Forma Base**: Depois de usar 'Does', o verbo principal **NÃO** pode ter o 's' (Ex: 'have', não 'has').</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Subject Omission (Impersonal 'It')",
+                portuguese: "In Portuguese, impersonal phrases (like for weather or existence) do not require a subject, e.g., 'Está frio?' (Is cold?).",
+                incorrect: "Is cold today?",
+                correct: "Is it cold today?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**English ALWAYS needs a subject**: For questions about weather, time, distance, or general impersonal statements, the subject is mandatory.</li>
+                        <li>**Use 'It'**: The dummy subject **'It'** must be used. (Structure: Aux + It + Adjective/Noun?)</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**O Inglês SEMPRE precisa de um sujeito**: Para o tempo ou frases impessoais, o sujeito é obrigatório.</li>
+                        <li>**Use 'It'**: O sujeito 'falso' **'It'** deve ser usado. A estrutura é: Auxiliar + It + ...</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Subject Omission (Impersonal 'It')",
+                portuguese: "The subject 'it' is missed in phrases about distance/time, similar to 'É longe?' (Is far?).",
+                incorrect: "Is far to the beach?",
+                correct: "Is it far to the beach?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**English ALWAYS needs a subject**: When talking about distance, time, or descriptions without a clear subject, use **'It'**.</li>
+                        <li>**Rule**: 'It' is the subject for concepts like distance and time.</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**O Inglês SEMPRE precisa de um sujeito**: Ao falar sobre distância, hora ou descrições sem sujeito claro, use **'It'**.</li>
+                        <li>**Regra**: 'It' é o sujeito para conceitos como distância e tempo.</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Modal Verb Auxiliary Mix-up",
+                portuguese: "Mixing the simple present auxiliary ('Do') with a modal verb ('Can') because modals are not auxiliaries in Portuguese.",
+                incorrect: "Do you can speak French?",
+                correct: "Can you speak French?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Modal Verbs are Auxiliaries**: Modal verbs like **'Can', 'Should', 'Must'** act as their own auxiliary.</li>
+                        <li>**Rule**: You **NEVER** use 'Do' or 'Does' with a modal verb. The modal itself goes first.</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Verbos Modais são Auxiliares**: Verbos modais como 'Can', 'Should', 'Must' já são o auxiliar.</li>
+                        <li>**Regra**: **NUNCA** use 'Do' ou 'Does' com um verbo modal. O modal vem primeiro.</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Auxiliary: Omission in Simple Past",
+                portuguese: "The Portuguese simple past question structure is often similar to the statement: 'Você trabalhou ontem?' (You worked yesterday?).",
+                incorrect: "You worked yesterday?",
+                correct: "Did you work yesterday?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Auxiliary for Simple Past**: You **must** use the auxiliary **'Did'** at the beginning of the question.</li>
+                        <li>**Rule**: The word order is: Did + Subject + Base Verb.</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Auxiliar do Simples Passado**: Você **DEVE** usar o auxiliar **'Did'** no início da pergunta.</li>
+                        <li>**Regra**: A ordem é: Did + Sujeito + Verbo Base.</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Auxiliary: Redundant/Incorrect Tense",
+                portuguese: "The past tense auxiliary ('Did') is used, but the main verb remains in the past form ('worked').",
+                incorrect: "Did you worked yesterday?",
+                correct: "Did you work yesterday?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Only One Marker**: The auxiliary **'Did'** already marks the past tense.</li>
+                        <li>**Rule**: The main verb must always be in its **base (infinitive) form** (e.g., 'work', not 'worked').</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Apenas Uma Marcação**: O auxiliar **'Did'** já indica o passado.</li>
+                        <li>**Regra**: O verbo principal **SEMPRE** deve estar na **forma base/infinitivo** (Ex: 'work', não 'worked').</li>
+                    </ul>
+                `
+            },
+            {
+                category: "Auxiliary: Redundant/Incorrect Tense",
+                portuguese: "A mix of future tense ('will') with another auxiliary ('do').",
+                incorrect: "Will you do pay me?",
+                correct: "Will you pay me?",
+                explanation: `
+                    <ul class="rule-list">
+                        <li>**Future/Modal Rule**: When you use the modal auxiliary **'Will'** for the future, you **never** need another auxiliary like 'do' or 'did'.</li>
+                        <li>**Rule**: Structure is: Will + Subject + Base Verb.</li>
+                    </ul>
+                    <h4 class="text-custom-green-end font-bold mt-3">Em Português (A Regra Simples):</h4>
+                    <ul class="rule-list">
+                        <li>**Regra do Futuro/Modal**: Se você usa o auxiliar modal **'Will'**, você **NUNCA** precisa de outro auxiliar ('do' ou 'did').</li>
+                        <li>**Regra**: A estrutura é: Will + Sujeito + Verbo Base.</li>
+                    </ul>
+                `
+            }
+        ];
+
+        let currentIndex = 0;
+
+        const elements = {
+            appContainer: document.getElementById('app-container'),
+            errorCategory: document.getElementById('error-category'),
+            incorrectText: document.getElementById('incorrect-text'),
+            incorrectBox: document.getElementById('incorrect-box'),
+            portugueseRoot: document.getElementById('portuguese-root'),
+            correctText: document.getElementById('correct-text'),
+            correctBox: document.getElementById('correct-box'),
+            detailedExplanation: document.getElementById('detailed-explanation'),
+            showCorrectionBtn: document.getElementById('show-correction-btn'),
+            nextQuestionBtn: document.getElementById('next-question-btn'),
+        };
+
+        // --- Core Functions ---
+
+        /**
+         * Loads the current question data into the UI.
+         */
+        function loadQuestion(index) {
+            const data = questionData[index];
+
+            // Reset visual state
+            elements.correctBox.classList.remove('scale-100', 'opacity-100', 'bg-slate-900', 'border-2', 'border-custom-green-end');
+            elements.correctBox.classList.add('scale-95', 'opacity-0');
+            elements.incorrectBox.classList.add('animated-error');
+            elements.detailedExplanation.classList.add('hidden');
+            elements.showCorrectionBtn.classList.remove('hidden');
+            elements.nextQuestionBtn.classList.add('hidden');
+            
+            // Set content
+            elements.errorCategory.textContent = data.category;
+            elements.incorrectText.textContent = data.incorrect;
+            elements.portugueseRoot.textContent = `Root Problem (Portuguese Transfer): ${data.portuguese}`;
+            
+            // Set correct text and detailed explanation (now containing HTML/bullets)
+            elements.correctText.textContent = data.correct;
+            elements.detailedExplanation.innerHTML = data.explanation;
+
+            // Update button text for the last question
+            if (currentIndex === questionData.length - 1) {
+                elements.nextQuestionBtn.textContent = "Restart Practice";
+            } else {
+                elements.nextQuestionBtn.textContent = "Next Mistake →";
+            }
+            
+            // Re-apply transition for app container on new question load
+            elements.appContainer.classList.remove('opacity-0');
+            elements.appContainer.classList.add('opacity-100');
+        }
+
+        /**
+         * Shows the correction and explanation with animation.
+         */
+        function showCorrection() {
+            // 1. Reveal Correct Answer
+            elements.correctBox.classList.remove('scale-95', 'opacity-0');
+            elements.correctBox.classList.add('scale-100', 'opacity-100');
+            
+            // 2. Highlight and Stop Animation on Error Box
+            elements.incorrectBox.classList.remove('animated-error');
+            
+            // 3. Reveal Explanation
+            setTimeout(() => {
+                elements.detailedExplanation.classList.remove('hidden');
+                elements.correctBox.classList.add('bg-slate-900', 'border-2', 'border-custom-green-end');
+            }, 300);
+
+            // 4. Update Buttons
+            elements.showCorrectionBtn.classList.add('hidden');
+            elements.nextQuestionBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Handles the click for the next question/restart.
+         */
+        function nextQuestion() {
+            // Apply fade-out effect
+            elements.appContainer.classList.add('opacity-0');
+            
+            // Wait for fade-out before changing content
+            setTimeout(() => {
+                if (currentIndex < questionData.length - 1) {
+                    currentIndex++;
+                } else {
+                    currentIndex = 0; // Loop back to start
+                }
+                loadQuestion(currentIndex);
+            }, 500); // Wait 500ms for transition
+        }
+
+
+        // --- Event Listeners ---
+        elements.showCorrectionBtn.addEventListener('click', showCorrection);
+        elements.nextQuestionBtn.addEventListener('click', nextQuestion);
+
+        // Initial Load
+        window.onload = () => {
+            loadQuestion(currentIndex);
+        };
+
+    </script>
+</body>
+</html>
